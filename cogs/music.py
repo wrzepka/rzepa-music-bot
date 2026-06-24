@@ -11,7 +11,7 @@ class Music(commands.Cog):
 
     @commands.Cog.listener()
     async def on_wavelink_node_ready(self, payload: wavelink.NodeReadyEventPayload):
-        print(f"Lavalink połączony w COGu! Node: {payload.node.identifier}")
+        print(f"Lavalink connected! Node: {payload.node.identifier}")
 
     @commands.command(name="join")
     async def join_channel(self, ctx: commands.Context):
