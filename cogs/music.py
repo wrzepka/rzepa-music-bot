@@ -41,6 +41,19 @@ class Music(commands.Cog):
 
     @commands.command(name="leave")
     async def leave_channel(self, ctx: commands.Context):
+        """
+        Makes the bot disconnect from the current voice channel.
+
+        The command checks if the bot is connected to any voice channel
+        in the guild. If connected, it casts the voice client to a Wavelink
+        Player to safely disconnect and clean up resources.
+
+        Args:
+            ctx (commands.Context): The context of the invoked Discord command.
+
+        Returns:
+            None
+        """
         player: wavelink.Player = cast(wavelink.Player, ctx.voice_client)
 
         if not player:
@@ -49,6 +62,7 @@ class Music(commands.Cog):
         await player.disconnect()
         await ctx.send("I left voice channel!")
         return None
+
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(Music(bot))
