@@ -1,6 +1,5 @@
 from typing import cast
 
-import discord
 from discord.ext import commands
 import wavelink
 
@@ -61,6 +60,49 @@ class Music(commands.Cog):
 
         await player.disconnect()
         await ctx.send("I left voice channel!")
+        return None
+
+    @commands.command(name="play")
+    async def play_track(self, ctx: commands.Context, *, search: str):
+        """
+        Searches for a track or playlist and plays it in the voice channel.
+
+        The command automatically invokes the join command if the bot is not
+        connected to a voice channel. It then queries the Wavelink node using
+        the provided search string (supporting both raw queries and URLs),
+        adds the results to the player's internal queue, and initiates playback
+        if the player is currently idle.
+
+        Args:
+            ctx (commands.Context): The context of the invoked Discord command.
+            search (str): The song name, search query, or URL provided by the user.
+
+        Returns:
+            None
+        """
+
+        if not ctx.voice_client:
+            await ctx.invoke(self.join_channel)
+            if not ctx.voice_client:
+                return None
+
+        player: wavelink.Player = cast(wavelink.Player, ctx.voice_client)
+        tracks: wavelink.Search = await wavelink.Playable.search(search)
+
+        if not tracks:
+            return await ctx.send(f"No results found for `{search}`.")
+
+        if isinstance(tracks, wavelink.Playlist):
+            added: int = await player.queue.put_wait(tracks)
+            await ctx.send(f"Added playlist: **{tracks.name}** by `{tracks.author}`, ({added} tracks) to the queue.")
+        else:
+            track: wavelink.Playable = tracks[0]
+            await player.queue.put_wait(track)
+            await ctx.send(f"Added to queue: **{track.title}** by `{track.author}`")
+
+        if not player.playing:
+            await player.play(player.queue.get())
+
         return None
 
 
