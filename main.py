@@ -15,26 +15,19 @@ LAVALINK_URI = os.getenv("LAVALINK_URI", "http://localhost:2333")
 intents = discord.Intents.default()
 intents.message_content = True
 
-bot = commands.Bot(command_prefix="!", intents=intents)
+
+class RzepaBot(commands.Bot):
+    def __init__(self):
+        super().__init__(command_prefix="!", intents=intents)
+
+    async def setup_hook(self):
+        node = wavelink.Node(uri=LAVALINK_URI, password=LAVALINK_PASSWORD)
+        await wavelink.Pool.connect(nodes=[node], client=self)
+
+        await self.load_extension("cogs.music")
 
 
-@bot.event
-async def on_ready():
-    print(f"RzepaMusicBot logged as {bot.user}")
-
-    try:
-        node = wavelink.Node(
-            uri=LAVALINK_URI,
-            password=LAVALINK_PASSWORD
-        )
-        await wavelink.Pool.connect(nodes=[node], client=bot)
-    except Exception as e:
-        print(f"[ERROR]: Could not connect with Lavalink: {e}")
-
-
-@bot.event
-async def on_wavelink_node_ready(payload: wavelink.NodeReadyEventPayload):
-    print(f"Lavalink connected successfully! Node: {payload.node.identifier}")
+bot = RzepaBot()
 
 
 @bot.command()
