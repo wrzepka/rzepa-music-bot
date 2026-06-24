@@ -1,3 +1,5 @@
+from typing import cast
+
 import discord
 from discord.ext import commands
 import wavelink
@@ -30,13 +32,23 @@ class Music(commands.Cog):
             return await ctx.send("You must join some voice channel first!")
 
         if ctx.voice_client:
-            return await ctx.send("I am already at voice channel!")
+            return await ctx.send("I am already on voice channel!")
 
         channel_to_join = ctx.author.voice.channel
         await channel_to_join.connect(cls=wavelink.Player)
         await ctx.send(f"I've joined to channel: {channel_to_join.name}")
         return None
 
+    @commands.command(name="leave")
+    async def leave_channel(self, ctx: commands.Context):
+        player: wavelink.Player = cast(wavelink.Player, ctx.voice_client)
+
+        if not player:
+            return await ctx.send("I am not on any voice channel!")
+
+        await player.disconnect()
+        await ctx.send("I left voice channel!")
+        return None
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(Music(bot))
