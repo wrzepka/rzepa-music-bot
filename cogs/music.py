@@ -87,7 +87,10 @@ class Music(commands.Cog):
                 return None
 
         player: wavelink.Player = cast(wavelink.Player, ctx.voice_client)
-        tracks: wavelink.Search = await wavelink.Playable.search(search)
+        if search.startswith("http://") or search.startswith("https://"):
+            tracks: wavelink.Search = await wavelink.Playable.search(search)
+        else:
+            tracks: wavelink.Search = await wavelink.Playable.search(f"scsearch:{search}")
 
         if not tracks:
             return await ctx.send(f"No results found for `{search}`.")

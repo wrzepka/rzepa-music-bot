@@ -76,8 +76,8 @@ plugins:
   #    another_key: another_value
   lavasrc:
     providers:
-      - "spsearch" # Search at Spotify
-      - "scsearch" # Audio from SoundCloud
+      - "scsearch:\"%ISRC%\""   # Search on Soundcloud by a track code
+      - "scsearch:%QUERY%"      # If not fount, search by title and composer from Spotify
     sources:
       spotify: true
       apple: false
@@ -85,6 +85,7 @@ plugins:
     spotify:
       clientId: ""
       clientSecret: ""
+      spDc: "" # only for lyrics - not used yet!
       countryCode: "PL"
 
 metrics:
